@@ -1,0 +1,1 @@
+0 * * * * root /usr/local/bin/mysql-backup.sh >> /var/log/mysql-backup.log 2>&1
