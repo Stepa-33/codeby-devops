@@ -1,0 +1,13 @@
+---
+apache_packages:
+  - httpd
+  - php
+  - php-mysqlnd
+  - php-gd
+  - php-xml
+  - php-mbstring
+  - python3-libselinux
+  - tar
+apache_service: httpd
+apache_user: apache
+apache_group: apache
