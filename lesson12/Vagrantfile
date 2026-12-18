@@ -1,0 +1,36 @@
+Vagrant.configure("2") do |config|
+  config.vm.box = "bento/ubuntu-24.04"
+  config.vm.boot_timeout = 1200
+
+  config.vm.define "dev" do |m|
+    m.vm.hostname = "dev"
+    m.vm.network "private_network", ip: "192.168.56.41"
+    m.vm.provider "virtualbox" do |vb|
+      vb.cpus = 1
+      vb.memory = 1024
+    end
+  end
+
+  config.vm.define "prod" do |m|
+    m.vm.hostname = "prod"
+    m.vm.network "private_network", ip: "192.168.56.42"
+    m.vm.provider "virtualbox" do |vb|
+      vb.cpus = 1
+      vb.memory = 1024
+    end
+  end
+
+  config.vm.define "control" do |m|
+    m.vm.hostname = "control"
+    m.vm.network "private_network", ip: "192.168.56.40"
+    m.vm.provider "virtualbox" do |vb|
+      vb.cpus = 1
+      vb.memory = 1024
+    end
+    m.vm.provision "shell", inline: <<-SHELL
+      export DEBIAN_FRONTEND=noninteractive
+      apt-get update -y
+      apt-get install -y ansible
+    SHELL
+  end
+end
