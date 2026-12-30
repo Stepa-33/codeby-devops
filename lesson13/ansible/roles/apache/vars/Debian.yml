@@ -1,0 +1,15 @@
+---
+apache_packages:
+  - apache2
+  - php
+  - php-mysql
+  - libapache2-mod-php
+  - php-gd
+  - php-xml
+  - php-mbstring
+  - php-curl
+  - php-zip
+  - tar
+apache_service: apache2
+apache_user: www-data
+apache_group: www-data

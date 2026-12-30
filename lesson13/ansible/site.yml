@@ -1,0 +1,7 @@
+---
+- name: Deploy WordPress stack
+  hosts: web
+  become: true
+  roles:
+    - mysql
+    - apache

@@ -1,0 +1,24 @@
+<?php
+define('DB_NAME', '{{ wp_db_name }}');
+define('DB_USER', '{{ wp_db_user }}');
+define('DB_PASSWORD', '{{ wp_db_password }}');
+define('DB_HOST', 'localhost');
+define('DB_CHARSET', 'utf8mb4');
+define('DB_COLLATE', '');
+
+define('AUTH_KEY',         '{{ (inventory_hostname ~ "AUTH_KEY") | hash("sha256") }}');
+define('SECURE_AUTH_KEY',  '{{ (inventory_hostname ~ "SECURE_AUTH_KEY") | hash("sha256") }}');
+define('LOGGED_IN_KEY',    '{{ (inventory_hostname ~ "LOGGED_IN_KEY") | hash("sha256") }}');
+define('NONCE_KEY',        '{{ (inventory_hostname ~ "NONCE_KEY") | hash("sha256") }}');
+define('AUTH_SALT',        '{{ (inventory_hostname ~ "AUTH_SALT") | hash("sha256") }}');
+define('SECURE_AUTH_SALT', '{{ (inventory_hostname ~ "SECURE_AUTH_SALT") | hash("sha256") }}');
+define('LOGGED_IN_SALT',   '{{ (inventory_hostname ~ "LOGGED_IN_SALT") | hash("sha256") }}');
+define('NONCE_SALT',       '{{ (inventory_hostname ~ "NONCE_SALT") | hash("sha256") }}');
+
+$table_prefix = 'wp_';
+define('WP_DEBUG', false);
+
+if ( ! defined('ABSPATH') ) {
+    define('ABSPATH', __DIR__ . '/');
+}
+require_once ABSPATH . 'wp-settings.php';
