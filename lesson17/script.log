@@ -1,0 +1,213 @@
+﻿**********************
+Начало записи сценария Windows PowerShell
+Время начала: 20261229144659
+Имя пользователя: SAMSUNG-S22\Stepan
+Запуск от имени пользователя: SAMSUNG-S22\Stepan
+Имя конфигурации: 
+Компьютер: SAMSUNG-S22 (Microsoft Windows NT 10.0.26300.0)
+Ведущее приложение: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+ИД процесса: 10008
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Транскрибирование запущено, выходной файл .\script.log
+PS C:\Users\Stepan\codeby-devops\lesson17> Set-Content -Path .\apache\custom.conf -Value "ServerName localhost`nServerSignature Off`nServerTokens Prod"
+PS C:\Users\Stepan\codeby-devops\lesson17> docker network create --driver bridge wp-net
+6e7f014902093ced1802d1dfe2b57a3270ac59e712e4f1824fc0f920ccce4f55
+PS C:\Users\Stepan\codeby-devops\lesson17> docker volume create wp-db
+wp-db
+PS C:\Users\Stepan\codeby-devops\lesson17> docker volume create wp-data
+wp-data
+PS C:\Users\Stepan\codeby-devops\lesson17> docker run -d --name wp-mysql --network wp-net -v wp-db:/var/lib/mysql `
+  -e MYSQL_ROOT_PASSWORD=RootPass123 -e MYSQL_DATABASE=wordpress `
+  -e MYSQL_USER=wpuser -e MYSQL_PASSWORD=WpPass123 mysql:8.0
+Unable to find image 'mysql:8.0' locally
+8.0: Pulling from library/mysql
+96d30d9fbee8: Pull complete
+297d04cfe470: Pull complete
+edf85873f64e: Pull complete
+6ef6c7b50a93: Pull complete
+e3e5d1ac74c1: Pull complete
+0d74d296605b: Pull complete
+49ec2dab01d9: Pull complete
+7534d1db9f8d: Pull complete
+4c8a3e0d4e4b: Pull complete
+a63160a5eda1: Pull complete
+ab24264a27e9: Pull complete
+796812c73292: Download complete
+af166387641d: Download complete
+Digest: sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+Status: Downloaded newer image for mysql:8.0
+eab6e02f236493c8356b0fd1625bcc75f7dbd39d540edc1fd15aeeedbb4bf62d
+PS C:\Users\Stepan\codeby-devops\lesson17> docker run -d --name wp-app --network wp-net -p 8085:80 -v wp-data:/var/www/html `
+  -v "${PWD}\apache\custom.conf:/etc/apache2/conf-enabled/custom.conf:ro" `
+  -e WORDPRESS_DB_HOST=wp-mysql -e WORDPRESS_DB_USER=wpuser `
+  -e WORDPRESS_DB_PASSWORD=WpPass123 -e WORDPRESS_DB_NAME=wordpress wordpress:latest
+Unable to find image 'wordpress:latest' locally
+latest: Pulling from library/wordpress
+05e5401de8a8: Pull complete
+374d1f1ef851: Pull complete
+c0283b3cb57c: Pull complete
+1dd7bc401bae: Pull complete
+24473e05c9eb: Pull complete
+95e67d9a68c4: Pull complete
+546185a387da: Pull complete
+eebf671e0be0: Pull complete
+f37939a8c4ab: Pull complete
+8ee4fb6efed3: Pull complete
+43cdf1ea7971: Pull complete
+b3d7dcc6a79a: Pull complete
+97f73f3c16f8: Pull complete
+12c41abcdd34: Pull complete
+d219c93576f8: Pull complete
+f889ccf5f546: Pull complete
+034ed71cfa90: Pull complete
+320e1ffe098f: Pull complete
+a9c65b90e42f: Pull complete
+cddc00c97ed2: Pull complete
+28dbb1d608c8: Pull complete
+51b982dcdee4: Pull complete
+4f4fb700ef54: Pull complete
+5359d3a1a03a: Pull complete
+05a262a429b6: Download complete
+8fb83e0c9104: Download complete
+Digest: sha256:02ef7e6591ddaf2d34d17412c4b2119a49097a125739e59ff4cac4c7866e47e8
+Status: Downloaded newer image for wordpress:latest
+e397e1618cc914ce2fe0af92f691e96ec4ce66fbec3226d2dafec2b780646591
+PS C:\Users\Stepan\codeby-devops\lesson17> docker ps
+CONTAINER ID   IMAGE              COMMAND                  CREATED          STATUS          PORTS
+                              NAMES
+e397e1618cc9   wordpress:latest   "docker-entrypoint.s…"   6 seconds ago    Up 5 seconds    0.0.0.0:8085
+->80/tcp, [::]:8085->80/tcp   wp-app
+eab6e02f2364   mysql:8.0          "docker-entrypoint.s…"   49 seconds ago   Up 48 seconds   3306/tcp, 33
+060/tcp                       wp-mysql
+PS C:\Users\Stepan\codeby-devops\lesson17> docker logs wp-mysql --tail 5
+2026-12-29T11:48:26.943152Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2026-12-29T11:48:26.943204Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS
+. Encrypted connections are now supported for this channel.
+2026-12-29T11:48:26.951061Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Loca
+tion '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different director
+y.
+2026-12-29T11:48:26.959919Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address
+: '::' port: 33060, socket: /var/run/mysqld/mysqlx.sock
+2026-12-29T11:48:26.959997Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Ver
+sion: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.
+PS C:\Users\Stepan\codeby-devops\lesson17> curl.exe -I http://localhost:8085
+HTTP/1.1 302 Found
+Date: Tue, 29 Dec 2026 11:48:58 GMT
+Server: Apache/2.4.72 (Debian)
+X-Powered-By: PHP/8.3.38
+Expires: Wed, 11 Jan 1984 05:00:00 GMT
+Cache-Control: no-cache, must-revalidate, max-age=0, no-store, private
+X-Redirect-By: WordPress
+Location: http://localhost:8085/wp-admin/install.php
+Content-Type: text/html; charset=UTF-8
+PS C:\Users\Stepan\codeby-devops\lesson17> docker exec wp-app cat /etc/apache2/conf-enabled/custom.conf
+ServerName localhost
+ServerSignature Off
+ServerTokens Prod
+PS C:\Users\Stepan\codeby-devops\lesson17> docker network inspect wp-net
+[
+    {
+        "Name": "wp-net",
+        "Id": "6e7f014902093ced1802d1dfe2b57a3270ac59e712e4f1824fc0f920ccce4f55",
+        "Created": "2026-12-29T11:47:39.064638808Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": {},
+            "Config": [
+                {
+                    "Subnet": "172.18.0.0/16",
+                    "Gateway": "172.18.0.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+            "com.docker.network.enable_ipv4": "true",
+            "com.docker.network.enable_ipv6": "false"
+        },
+        "Labels": {},
+        "Containers": {
+            "e397e1618cc914ce2fe0af92f691e96ec4ce66fbec3226d2dafec2b780646591": {
+                "Name": "wp-app",
+                "EndpointID": "60cd128177ca48002a5a0cee20ba2095bbcbd2a6eda334b5069064a1041d380f",
+                "MacAddress": "0a:81:30:0e:9e:ed",
+                "IPv4Address": "172.18.0.3/16",
+                "IPv6Address": ""
+            },
+            "eab6e02f236493c8356b0fd1625bcc75f7dbd39d540edc1fd15aeeedbb4bf62d": {
+                "Name": "wp-mysql",
+                "EndpointID": "a603186cc46cb1bfcaaeccf960680dfbdac507ac09acb3e4229243b3cab1aee8",
+                "MacAddress": "0e:6f:41:95:4f:ea",
+                "IPv4Address": "172.18.0.2/16",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.18.0.0/16": {
+                        "IPsInUse": 5,
+                        "DynamicIPsAvailable": 65531
+                    }
+                }
+            }
+        }
+    }
+]
+PS C:\Users\Stepan\codeby-devops\lesson17> docker volume ls
+DRIVER    VOLUME NAME
+local     wp-data
+local     wp-db
+PS C:\Users\Stepan\codeby-devops\lesson17> docker inspect wp-mysql --format "{{json .Mounts}}"
+[{"Type":"volume","Name":"wp-db","Source":"/var/lib/docker/volumes/wp-db/_data","Destination":"/var/lib/
+mysql","Driver":"local","Mode":"z","RW":true,"Propagation":""}]
+PS C:\Users\Stepan\codeby-devops\lesson17> docker inspect wp-app --format "{{json .Mounts}}"
+[{"Type":"volume","Name":"wp-data","Source":"/var/lib/docker/volumes/wp-data/_data","Destination":"/var/
+www/html","Driver":"local","Mode":"z","RW":true,"Propagation":""},{"Type":"bind","Source":"/run/desktop/
+mnt/host/c/Users/Stepan/codeby-devops/lesson17/apache/custom.conf","Destination":"/etc/apache2/conf-enab
+led/custom.conf","Mode":"ro","RW":false,"Propagation":"rprivate"}]
+PS C:\Users\Stepan\codeby-devops\lesson17> docker exec wp-app ls /var/www/html
+index.php
+license.txt
+readme.html
+wp-activate.php
+wp-admin
+wp-blog-header.php
+wp-comments-post.php
+wp-config-docker.php
+wp-config-sample.php
+wp-config.php
+wp-content
+wp-cron.php
+wp-includes
+wp-links-opml.php
+wp-load.php
+wp-login.php
+wp-mail.php
+wp-settings.php
+wp-signup.php
+wp-trackback.php
+xmlrpc.php
+PS C:\Users\Stepan\codeby-devops\lesson17> Stop-Transcript
+**********************
+Конец записи протокола Windows PowerShell
+Время окончания: 20261229145203
+**********************
