@@ -1,0 +1,175 @@
+﻿**********************
+Начало записи сценария Windows PowerShell
+Время начала: 20261230110718
+Имя пользователя: SAMSUNG-S22\Stepan
+Запуск от имени пользователя: SAMSUNG-S22\Stepan
+Имя конфигурации: 
+Компьютер: SAMSUNG-S22 (Microsoft Windows NT 10.0.26300.0)
+Ведущее приложение: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+ИД процесса: 3640
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Транскрибирование запущено, выходной файл .\script.log
+PS C:\Users\Stepan\codeby-devops\lesson18> docker compose config
+name: lesson18
+services:
+  app:
+    restart: unless-stopped
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_PASSWORD: WpPass123
+      WORDPRESS_DB_USER: wpuser
+      WORDPRESS_TABLE_PREFIX: wp_
+    image: wordpress:latest
+    networks:
+      backend: null
+      frontend: null
+    volumes:
+      - type: bind
+        source: C:\Users\Stepan\codeby-devops\lesson18\data\wordpress
+        target: /var/www/html
+        bind: {}
+    depends_on:
+      db:
+        condition: service_healthy
+        required: true
+  db:
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_PASSWORD: WpPass123
+      MYSQL_ROOT_PASSWORD: RootPass123
+      MYSQL_USER: wpuser
+    image: mysql:8.0
+    networks:
+      backend: null
+    volumes:
+      - type: bind
+        source: C:\Users\Stepan\codeby-devops\lesson18\data\db
+        target: /var/lib/mysql
+        bind: {}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD
+      timeout: 5s
+      interval: 10s
+      retries: 10
+  proxy:
+    restart: unless-stopped
+    image: nginx:alpine
+    networks:
+      frontend: null
+    volumes:
+      - type: bind
+        source: C:\Users\Stepan\codeby-devops\lesson18\nginx\default.conf
+        target: /etc/nginx/conf.d/default.conf
+        read_only: true
+        bind: {}
+    depends_on:
+      app:
+        condition: service_started
+        required: true
+    ports:
+      - mode: ingress
+        target: 80
+        published: "8080"
+        protocol: tcp
+networks:
+  backend:
+    name: lesson18_backend
+    internal: true
+  frontend:
+    name: lesson18_frontend
+PS C:\Users\Stepan\codeby-devops\lesson18> docker compose up -d
+[+] up 5/5
+ ✔ Network lesson18_backend   Created                                                               0.1s
+ ✔ Network lesson18_frontend  Created                                                               0.0s
+ ✔ Container lesson18-db-1    Healthy                                                              11.1s
+ ✔ Container lesson18-app-1   Started                                                              11.3s
+ ✔ Container lesson18-proxy-1 Started                                                              11.4s
+PS C:\Users\Stepan\codeby-devops\lesson18> docker compose ps
+NAME               IMAGE              COMMAND                  SERVICE   CREATED          STATUS
+            PORTS
+lesson18-app-1     wordpress:latest   "docker-entrypoint.s…"   app       17 seconds ago   Up 5 seconds
+            80/tcp
+lesson18-db-1      mysql:8.0          "docker-entrypoint.s…"   db        17 seconds ago   Up 16 seconds
+(healthy)   3306/tcp, 33060/tcp
+lesson18-proxy-1   nginx:alpine       "/docker-entrypoint.…"   proxy     17 seconds ago   Up 5 seconds
+            0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+PS C:\Users\Stepan\codeby-devops\lesson18> docker network ls
+NETWORK ID     NAME                DRIVER    SCOPE
+f3e2e66fb42e   bridge              bridge    local
+5dd65531ba7c   host                host      local
+e9340b27398b   lesson18_backend    bridge    local
+dc8fff58bca6   lesson18_frontend   bridge    local
+83e4b6537920   none                null      local
+6e7f01490209   wp-net              bridge    local
+PS C:\Users\Stepan\codeby-devops\lesson18> curl.exe -I http://localhost:8080
+HTTP/1.1 302 Found
+Server: nginx/1.31.11
+Date: Wed, 30 Dec 2026 08:08:20 GMT
+Content-Type: text/html; charset=UTF-8
+Connection: keep-alive
+X-Powered-By: PHP/8.3.38
+Expires: Wed, 11 Jan 1984 05:00:00 GMT
+Cache-Control: no-cache, must-revalidate, max-age=0, no-store, private
+X-Redirect-By: WordPress
+Location: http://localhost:8080/wp-admin/install.php
+PS C:\Users\Stepan\codeby-devops\lesson18> docker compose exec proxy cat /etc/nginx/conf.d/default.conf
+server {
+    listen 80;
+    server_name _;
+    client_max_body_size 64m;
+
+    location / {
+        proxy_pass http://app:80;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+PS C:\Users\Stepan\codeby-devops\lesson18> Get-ChildItem .\data\db | Select-Object -First 5
+
+
+    Каталог: C:\Users\Stepan\codeby-devops\lesson18\data\db
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        30.12.2026     11:07                #innodb_redo
+d-----        30.12.2026     11:07                #innodb_temp
+d-----        30.12.2026     11:00                mysql
+d-----        30.12.2026     11:00                performance_schema
+d-----        30.12.2026     11:01                sys
+
+
+PS C:\Users\Stepan\codeby-devops\lesson18> Get-ChildItem .\data\wordpress | Select-Object -First 5
+
+
+    Каталог: C:\Users\Stepan\codeby-devops\lesson18\data\wordpress
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        30.12.2026     11:03                wp-admin
+da----        08.12.2026     14:33                wp-content
+da----        08.12.2026     18:21                wp-includes
+-a----        19.12.2026      6:24            261 .htaccess
+-a----        06.02.2020      9:33            405 index.php
+
+
+PS C:\Users\Stepan\codeby-devops\lesson18> Stop-Transcript
+**********************
+Конец записи протокола Windows PowerShell
+Время окончания: 20261230110906
+**********************
